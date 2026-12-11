@@ -22,10 +22,8 @@ import { notFound } from 'next/navigation';
 import { locales } from './_dictionaries/locales';
 import { RichText } from './RichText';
 import { CopyButton } from '../_components/CopyButton';
-import {
-  pgpFingerprint,
-  shortPgpFingerprint,
-} from './_constants/pgpFingerprint';
+import { pgpFingerprint, pgpKeyUrl } from './_constants/pgpFingerprint';
+import { fetchSignedMessage } from './_constants/fetchSignedMessage';
 import { fetchAllFeed } from '../_utils/fetchAllFeed';
 import { RecentPosts } from './RecentPosts';
 import { Skeleton } from '../_components/ui/skeleton';
@@ -104,10 +102,7 @@ export default async function Home({
     .catch(() => []);
   const [dict, signedMessage] = await Promise.all([
     getDictionary(lang).then((mod) => mod.home),
-    fetch(
-      'https://raw.githubusercontent.com/pandanoir/pandanoir/main/signed-message.txt',
-      { next: { revalidate: 3600 } }
-    ).then((res) => res.text()),
+    fetchSignedMessage(),
   ]);
 
   return (
@@ -128,7 +123,7 @@ export default async function Home({
             <p className="[grid-area:description]">
               {
                 dict[
-                'ウェブフロントエンドエンジニア。ReactとTypeScriptに造詣が深い。'
+                  'ウェブフロントエンドエンジニア。ReactとTypeScriptに造詣が深い。'
                 ]
               }
             </p>
@@ -317,7 +312,7 @@ export default async function Home({
                 <span className="text-sm">
                   {
                     dict[
-                    'ファイルパスのリストをディレクトリツリーに変換するCLIツール'
+                      'ファイルパスのリストをディレクトリツリーに変換するCLIツール'
                     ]
                   }
                 </span>
@@ -343,26 +338,19 @@ export default async function Home({
           </Section>
           <Section>
             <Heading>PGP key</Heading>
-            <ExternalLink
-              href={`https://keys.openpgp.org/search?q=${shortPgpFingerprint}`}
-              className="w-max"
-            >
+            <ExternalLink href={pgpKeyUrl} className="w-max">
               <QrCodeImage value={`OPENPGP4FPR:${pgpFingerprint}`} />
             </ExternalLink>
-            <p>
+            <p className="break-words">
               {
                 // 4文字区切りでスペースを入れる
-                shortPgpFingerprint.match(/.{1,4}/g)?.join(' ') ?? ''
+                pgpFingerprint.match(/.{1,4}/g)?.join(' ') ?? ''
               }{' '}
               (
               <RichText
                 componentMap={{
                   link: (children) => (
-                    <ExternalLink
-                      href={`https://keys.openpgp.org/search?q=${shortPgpFingerprint}`}
-                    >
-                      {children}
-                    </ExternalLink>
+                    <ExternalLink href={pgpKeyUrl}>{children}</ExternalLink>
                   ),
                 }}
               >
@@ -372,14 +360,11 @@ export default async function Home({
               <br />
               {dict['署名を確認する']}
             </p>
+            <CopyButton text={pgpFingerprint} />
+            {signedMessage === null && (
+              <p role="status">{dict['署名メッセージの取得に失敗しました']}</p>
+            )}
             <ul className="list-inside list-disc">
-              <li>
-                <ExternalLink
-                  href={`https://keybase.io/verify?msg=${encodeURIComponent(signedMessage)}`}
-                >
-                  {dict['keybase']}
-                </ExternalLink>
-              </li>
               <li>
                 <Link
                   href={`/${lang}/verify-pgp`}

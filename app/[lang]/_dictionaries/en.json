@@ -16,7 +16,6 @@
     "<link>keys.openpgp.org</link>から公開鍵を取得できます": "The public key is available at <link>keys.openpgp.org</link>.",
     "署名を確認する": "Verify the signature",
     "手動": "manually",
-    "keybase": "using Keybase",
     "泉まくら": "Izumi Makura",
     "相対性理論": "Soutaiseiriron",
     "空音": "SORANE",
@@ -27,17 +26,12 @@
     "branchify": "branchify",
     "ファイルパスのリストをディレクトリツリーに変換するCLIツール": "A CLI tool that converts a list of file paths into a directory tree structure",
     "電子ペーパー卓上カレンダー": "E-Paper Desktop Calendar",
-    "Googleカレンダーを表示する電子ペーパー卓上カレンダー": "An electronic paper desktop calendar that displays events from Google Calendar"
+    "Googleカレンダーを表示する電子ペーパー卓上カレンダー": "An electronic paper desktop calendar that displays events from Google Calendar",
+    "署名メッセージの取得に失敗しました": "Could not fetch the signed message. Please try again later."
   },
   "verifyPage": {
     "<link>pandanoirのPGP公開鍵</link> の検証手順は以下のとおりです": "Below are the steps to verify  <link>the PGP public key of pandanoir</link>.",
-    "<link>pandanoirの公開鍵</link>をダウンロードする": "Download <link>pandanoir's public key</link>",
-    "ダウンロードしてきた公開鍵をインポートする": "Import the downloaded public key",
-    "以下の署名されたメッセージを検証する": "Verify the signed message below",
-    "上記手順を行うbashスクリプトも掲載しておきます。": "The Bash script to perform the above steps is also included below.",
-    "公開鍵を取得して一時鍵リングにインポート": "Download the public key and import it into a temporary keyring",
-    "メッセージを検証する": "Verify the message",
-    "一時鍵リングを削除": "Delete the temporary keyring",
-    "<link>keybaseのverify</link>に上記の署名されたメッセージを貼ることで検証することもできます。": "You can also verify it by pasting the signed message above into <link>Keybase's verify tool</link>."
+    "Bashで以下を実行します。独立した一時GNUPGHOMEで公開鍵の完全Fingerprintを照合し、VALIDSIGの署名副鍵と主鍵の組を確認します。失敗時は終了コードが非0になります。": "Run the following in Bash. It uses an isolated temporary GNUPGHOME, checks the full primary fingerprint, and checks the signing subkey and primary key pair in VALIDSIG. Failures return a nonzero exit code.",
+    "署名メッセージの取得に失敗しました": "Could not fetch the signed message. Please try again later."
   }
 }

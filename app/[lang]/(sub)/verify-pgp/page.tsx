@@ -6,8 +6,11 @@ import { RichText } from '../../RichText';
 import { CopyButton } from '@/app/_components/CopyButton';
 import {
   pgpFingerprint,
-  shortPgpFingerprint,
+  signingSubkeyFingerprint,
+  pgpKeyUrl,
 } from '../../_constants/pgpFingerprint';
+import { fetchSignedMessage } from '../../_constants/fetchSignedMessage';
+import { verifyPgpScript } from '../../_constants/verifyPgpScript';
 
 const CodeBlock = (props: { children: string }) => (
   <div className="group relative w-min max-w-full rounded-sm bg-gray-300 px-4 py-2 text-gray-900">
@@ -33,10 +36,7 @@ export default async function VerifyPgpPage({
   const { lang } = ParamsSchema.parse(await params);
   const [dict, signedMessage] = await Promise.all([
     getDictionary(lang).then((mod) => mod.verifyPage),
-    fetch(
-      'https://raw.githubusercontent.com/pandanoir/pandanoir/main/signed-message.txt',
-      { next: { revalidate: 3600 } }
-    ).then((res) => res.text()),
+    fetchSignedMessage(),
   ]);
   return (
     <>
@@ -45,11 +45,7 @@ export default async function VerifyPgpPage({
         <RichText
           componentMap={{
             link: (children) => (
-              <ExternalLink
-                href={`https://keys.openpgp.org/search?q=${shortPgpFingerprint}`}
-              >
-                {children}
-              </ExternalLink>
+              <ExternalLink href={pgpKeyUrl}>{children}</ExternalLink>
             ),
           }}
         >
@@ -60,72 +56,25 @@ export default async function VerifyPgpPage({
           }
         </RichText>
       </p>
-      <ol className="list-inside list-decimal">
-        <li>
-          <RichText
-            componentMap={{
-              link: (children) => (
-                <ExternalLink
-                  href={`https://keys.openpgp.org/search?q=${shortPgpFingerprint}`}
-                >
-                  {children}
-                </ExternalLink>
-              ),
-            }}
-          >
-            {dict['<link>pandanoirの公開鍵</link>をダウンロードする']}
-          </RichText>
-        </li>
-        <li>
-          {dict['ダウンロードしてきた公開鍵をインポートする']}{' '}
-          <code className="rounded-xs bg-gray-500 px-1">
-            gpg --import pandanoir.asc
-          </code>
-        </li>
-        <li>
-          {dict['以下の署名されたメッセージを検証する']}{' '}
-          <code className="rounded-xs bg-gray-500 px-1">
-            gpg --verify signed-message.txt
-          </code>
-          <CodeBlock>{signedMessage}</CodeBlock>
-        </li>
-      </ol>
-      <p>{dict['上記手順を行うbashスクリプトも掲載しておきます。']}</p>
-      <CodeBlock>
-        {String.raw`
-#!/bin/bash
-# ${dict['公開鍵を取得して一時鍵リングにインポート']}
-mkdir -p /tmp/verify-key
-gpg --no-default-keyring \
-    --keyring /tmp/verify-key/keyring.gpg \
-    --import <(curl -s https://keys.openpgp.org/vks/v1/by-fingerprint/${pgpFingerprint})
-
-# ${dict['メッセージを検証する']}
-gpg --no-default-keyring \
-    --keyring /tmp/verify-key/keyring.gpg \
-    --verify <(curl -sL https://www.pandanoir.net/signed-message.txt)
-
-# ${dict['一時鍵リングを削除']}
-rm -rf /tmp/verify-key
-`.trim()}
-      </CodeBlock>
-      <p>
-        <RichText
-          componentMap={{
-            link: (children) => (
-              <ExternalLink href="https://keybase.io/verify">
-                {children}
-              </ExternalLink>
-            ),
-          }}
-        >
-          {
-            dict[
-              '<link>keybaseのverify</link>に上記の署名されたメッセージを貼ることで検証することもできます。'
-            ]
-          }
-        </RichText>
+      <p className="break-words">
+        Primary key: {pgpFingerprint.match(/.{4}/g)?.join(' ')}
       </p>
+      <p className="break-words">
+        Signing subkey: {signingSubkeyFingerprint.match(/.{4}/g)?.join(' ')}
+      </p>
+      <p>
+        {
+          dict[
+            'Bashで以下を実行します。独立した一時GNUPGHOMEで公開鍵の完全Fingerprintを照合し、VALIDSIGの署名副鍵と主鍵の組を確認します。失敗時は終了コードが非0になります。'
+          ]
+        }
+      </p>
+      <CodeBlock>{verifyPgpScript}</CodeBlock>
+      {signedMessage === null ? (
+        <p role="status">{dict['署名メッセージの取得に失敗しました']}</p>
+      ) : (
+        <CodeBlock>{signedMessage}</CodeBlock>
+      )}
     </>
   );
 }
